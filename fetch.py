@@ -37,6 +37,9 @@ def main():
             e["keywords"].append(kw)
             e["score"] += score
     items = sorted(posts.values(), key=lambda p: p["score"], reverse=True)[:100]
+    if not items:
+        print("沒有搜到任何貼文（應用程式可能還在測試模式），保留現有資料")
+        return
     today = datetime.datetime.now(TZ).strftime("%Y-%m-%d")
     out = {"date": today, "generated_at": datetime.datetime.now(TZ).isoformat(), "posts": items}
     data = ROOT / "data"
