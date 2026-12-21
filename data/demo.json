@@ -1,0 +1,66 @@
+{
+ "date": "demo",
+ "demo": true,
+ "posts": [
+  {
+   "id": "demo0",
+   "username": "demo_user_a",
+   "text": "示範貼文：今天通勤遇到超暖的事，捷運上一位阿姨⋯⋯（這是示範文字）",
+   "permalink": "https://www.threads.net/",
+   "timestamp": "2026-12-21T07:03:22.147534+00:00",
+   "keywords": [
+    "心得",
+    "台灣"
+   ],
+   "score": 100
+  },
+  {
+   "id": "demo1",
+   "username": "demo_user_b",
+   "text": "示範貼文：分享我用了半年的收納方法，房間整個變大\n1. 先丟\n2. 再分類\n3. 最後才買收納盒",
+   "permalink": "https://www.threads.net/",
+   "timestamp": "2026-12-21T04:03:22.147534+00:00",
+   "keywords": [
+    "推薦",
+    "好用"
+   ],
+   "score": 90
+  },
+  {
+   "id": "demo2",
+   "username": "demo_user_c",
+   "text": "示範貼文：離職第一個月的真實感受",
+   "permalink": "https://www.threads.net/",
+   "timestamp": "2026-12-21T01:03:22.147534+00:00",
+   "keywords": [
+    "工作",
+    "心得"
+   ],
+   "score": 80
+  },
+  {
+   "id": "demo3",
+   "username": "demo_user_d",
+   "text": "示範貼文：台南三天兩夜吃爆路線整理",
+   "permalink": "https://www.threads.net/",
+   "timestamp": "2026-12-20T22:03:22.147534+00:00",
+   "keywords": [
+    "美食",
+    "旅遊"
+   ],
+   "score": 70
+  },
+  {
+   "id": "demo4",
+   "username": "demo_user_e",
+   "text": "示範貼文：這個開箱真的讓我後悔沒早點買",
+   "permalink": "https://www.threads.net/",
+   "timestamp": "2026-12-20T19:03:22.147534+00:00",
+   "keywords": [
+    "開箱",
+    "必買"
+   ],
+   "score": 60
+  }
+ ]
+}

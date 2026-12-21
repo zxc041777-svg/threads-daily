@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Threads 每日爆文</title>
+<style>
+:root{--bg:#fafafa;--card:#fff;--fg:#111;--mut:#777;--line:#e5e5e5;--acc:#0a66ff}
+@media(prefers-color-scheme:dark){:root{--bg:#101010;--card:#1a1a1a;--fg:#eee;--mut:#999;--line:#2a2a2a;--acc:#5b9bff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;z-index:1}
+h1{font-size:18px;margin:0 auto 0 0}
+select,input{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
+#tags{padding:8px 16px;display:flex;gap:6px;flex-wrap:wrap}
+.tag{border:1px solid var(--line);border-radius:99px;padding:2px 10px;cursor:pointer;font-size:13px;background:var(--card)}
+.tag.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{max-width:720px;margin:0 auto;padding:8px 16px 40px}
+.post{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0;display:grid;grid-template-columns:32px 1fr;gap:4px 10px}
+.post.read{opacity:.5}
+.rank{font-weight:700;font-size:18px;color:var(--mut);grid-row:span 3}
+.meta{font-size:13px;color:var(--mut)}.meta b{color:var(--fg)}
+.text{white-space:pre-wrap;word-break:break-word;max-height:9.6em;overflow:hidden;cursor:pointer}
+.text.open{max-height:none}
+.foot{display:flex;gap:12px;font-size:13px}.foot a{color:var(--acc);text-decoration:none}
+.empty{text-align:center;color:var(--mut);padding:40px}
+.demo{background:#fff3cd;color:#664d03;padding:8px 16px;font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div id="demo" class="demo" hidden>目前顯示的是示範資料，不是真的 Threads 貼文。</div>
+<header>
+  <h1>Threads 每日爆文</h1>
+  <select id="date" aria-label="日期"></select>
+  <input id="q" type="search" placeholder="搜尋內容或帳號" aria-label="搜尋">
+  <label class="meta"><input type="checkbox" id="hideRead"> 隱藏已讀</label>
+</header>
+<div id="tags"></div>
+<main id="list"></main>
+<footer style="text-align:center;padding:20px;font-size:13px"><a href="privacy.html" style="color:var(--mut)">隱私政策</a></footer>
+<script>
+const $=s=>document.querySelector(s);
+const readSet=new Set(JSON.parse(localStorage.getItem("read")||"[]"));
+let posts=[],tag=null;
+const esc=s=>(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ago=t=>{const h=(Date.now()-new Date(t))/36e5;return h<1?Math.round(h*60)+" 分鐘前":h<24?Math.round(h)+" 小時前":new Date(t).toLocaleDateString("zh-TW")};
+async function load(d){
+  const r=await fetch(`data/${d}.json`);const j=await r.json();
+  posts=j.posts;$("#demo").hidden=!j.demo;tag=null;render();
+}
+function render(){
+  const q=$("#q").value.trim().toLowerCase(),hide=$("#hideRead").checked;
+  const counts={};posts.forEach(p=>p.keywords.forEach(k=>counts[k]=(counts[k]||0)+1));
+  $("#tags").innerHTML=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<span class="tag${k===tag?" on":""}" data-k="${esc(k)}">${esc(k)} ${n}</span>`).join("");
+  const list=posts.map((p,i)=>({...p,rank:i+1})).filter(p=>(!tag||p.keywords.includes(tag))&&(!q||(p.text+p.username).toLowerCase().includes(q))&&!(hide&&readSet.has(p.id)));
+  $("#list").innerHTML=list.length?list.map(p=>`<article class="post${readSet.has(p.id)?" read":""}" data-id="${p.id}">
+    <div class="rank">${p.rank}</div>
+    <div class="meta"><b>@${esc(p.username)}</b> · ${ago(p.timestamp)}</div>
+    <div class="text">${esc(p.text)}</div>
+    <div class="foot"><a href="${esc(p.permalink)}" target="_blank" rel="noopener">在 Threads 開啟 ↗</a><span class="meta">${p.keywords.map(esc).join("、")}</span></div>
+  </article>`).join(""):`<div class="empty">沒有符合的貼文</div>`;
+}
+$("#tags").onclick=e=>{const k=e.target.dataset.k;if(k){tag=tag===k?null:k;render()}};
+$("#list").onclick=e=>{
+  const a=e.target.closest(".post");if(!a)return;
+  if(e.target.classList.contains("text"))e.target.classList.toggle("open");
+  if(e.target.tagName==="A"){readSet.add(a.dataset.id);localStorage.setItem("read",JSON.stringify([...readSet]));a.classList.add("read")}
+};
+$("#q").oninput=render;$("#hideRead").onchange=render;$("#date").onchange=e=>load(e.target.value);
+fetch("data/index.json").then(r=>r.json()).then(ds=>{
+  $("#date").innerHTML=ds.map(d=>`<option>${d}</option>`).join("");
+  ds.length?load(ds[0]):$("#list").innerHTML=`<div class="empty">還沒有資料</div>`;
+});
+</script>
+</body>
+</html>
