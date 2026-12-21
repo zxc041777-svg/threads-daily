@@ -1,0 +1,22 @@
+name: refresh-token
+on:
+  schedule: [{cron: "13 2 1 * *"}]   # 每月 1 號自動換新 Threads 權杖
+  workflow_dispatch:
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 換新 Threads 權杖並寫回 Secret
+        env:
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          set -e
+          if [ -z "$GH_TOKEN" ]; then echo "缺少 GH_PAT"; exit 1; fi
+          resp=$(curl -sf "https://graph.threads.net/refresh_access_token?grant_type=th_refresh_token&access_token=$THREADS_TOKEN") \
+            || { echo "換新失敗：權杖可能已過期，請重新產生並更新 THREADS_TOKEN"; exit 1; }
+          new=$(echo "$resp" | jq -r .access_token)
+          echo "::add-mask::$new"
+          [ -n "$new" ] && [ "$new" != "null" ] || { echo "換新失敗"; exit 1; }
+          gh secret set THREADS_TOKEN --repo "$GITHUB_REPOSITORY" --body "$new"
+          echo "權杖已換新，有效天數：$(( $(echo "$resp" | jq -r .expires_in) / 86400 ))"
